@@ -51,7 +51,9 @@ jobs:
           path: ~/.m2/repository
           key: maven-dependencies-${{ needs.archetype.outputs.artifact }}-${{ needs.archetype.outputs.version }}
       - run: mvn clean compile test package verify
-      - uses: actions/upload-artifact@v4
+      - name: Subir JAR solo en master
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.os }}
           path: target/*.jar
