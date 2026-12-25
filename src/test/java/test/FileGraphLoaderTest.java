@@ -17,7 +17,7 @@ class FileGraphLoaderTest {
 
 	@Test
 	void choosesTheRouteWithTheLowestTotalWeight() throws IOException {
-		Path file = directory.resolve("graph.csv");
+			Path file = directory.resolve("graph.csv");
 		Files.write(file, List.of("A,C,5", "A,B,1.5", "B,C,2"));
 
 		var graph = new FileGraphLoader(file.toFile()).load();
