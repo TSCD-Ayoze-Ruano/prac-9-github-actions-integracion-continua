@@ -35,7 +35,10 @@ jobs:
       version: ${{ steps.coordinates.outputs.version }}
 
   build:
-    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     needs: archetype
     steps:
       - uses: actions/checkout@v4
@@ -50,15 +53,18 @@ jobs:
       - run: mvn clean compile test package verify
       - uses: actions/upload-artifact@v4
         with:
-          name: jar
+          name: jar-${{ matrix.os }}
           path: target/*.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: jacoco
+          name: jacoco-${{ matrix.os }}
           path: target/site/jacoco/
 
   coverage-check:
-    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     needs: build
     steps:
       - uses: actions/setup-java@v4
@@ -67,7 +73,7 @@ jobs:
           distribution: temurin
       - uses: actions/download-artifact@v4
         with:
-          name: jacoco
+          name: jacoco-${{ matrix.os }}
           path: ./reports
       - run: |
           THRESHOLD=80
